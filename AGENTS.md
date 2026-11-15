@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Studio architecture
+- Use top-level TanStack content routes and the reusable StudioShell for the presentation workspace; no route currently exposes private data.
+- Keep browser-safe production contracts in src/lib/studio.ts and add future engine access through server-side adapters; never call privileged production services from browser code.
+- Until authentication and the data architecture are approved, entry and administrative pages remain explicit unavailable surfaces and perform no account or database operations.
