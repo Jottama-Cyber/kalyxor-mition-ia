@@ -1,23 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight, Sparkles, SlidersHorizontal, Film, FolderOpen, Coins, RectangleHorizontal, RectangleVertical, WandSparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StudioShell, PageHeading } from "@/components/studio-shell";
+import { studioHead } from "@/lib/studio";
+import sculpture from "@/assets/motion-sculpture.jpg";
+import cosmos from "@/assets/explore-cosmos.jpg";
+import motion from "@/assets/explore-motion.jpg";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
+export const Route = createFileRoute("/")({ head: () => studioHead("Seu estúdio", "Conheça o KALYXOR: um estúdio audiovisual inteligente com criação automática e assistida."), component: Index });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  return <StudioShell>
+    <div className="flex justify-between items-center gap-4"><PageHeading eyebrow="SEU UNIVERSO CRIATIVO" title="Bem-vindo ao seu estúdio." description="Grandes histórias começam aqui. Qual será a sua próxima?"/><Button asChild variant="gold" className="hidden sm:inline-flex"><Link to="/create"><Sparkles/> Novo vídeo</Link></Button></div>
+    <section className="motion-hero"><img src={sculpture} width={1536} height={1024} alt="Escultura cinematográfica em metal dourado"/><div className="hero-copy"><p className="eyebrow flex items-center gap-2"><WandSparkles size={13}/> KALYXOR MOTION IA</p><h2 className="hero-title">Uma ideia entra.<br/><span>Um vídeo pronto sai.</span></h2><p className="hero-description">Sua visão merece ganhar movimento.<br/>Um novo horizonte para a criação audiovisual.</p><Button asChild variant="gold" size="lg"><Link to="/create">Começar a criar <ArrowRight/></Link></Button><span className="ml-4 text-[9px] text-muted-foreground">O futuro está em produção.</span></div></section>
+    <div className="metric-grid">{[{label:"Vídeos criados",value:"0",note:"Sua próxima história começa aqui",icon:Film},{label:"Projetos na biblioteca",value:"0",note:"Um espaço para as suas ideias",icon:FolderOpen},{label:"Créditos disponíveis",value:"—",note:"Disponível na próxima etapa",icon:Coins}].map(metric => <div className="metric" key={metric.label}><div className="metric-top">{metric.label}<metric.icon size={17} className="text-gold"/></div><p className="metric-value">{metric.value}</p><p className="metric-note">{metric.note}</p></div>)}</div>
+    <div className="section-heading"><h2>Do seu jeito. No seu ritmo.</h2><span className="text-[10px] text-muted-foreground">Dois caminhos. Infinitas possibilidades.</span></div>
+    <div className="mode-grid">{[{mode:"automatic" as const,title:"Criação automática",icon:Sparkles,tag:"DA IDEIA AO FILME",copy:"O ponto de partida é seu. A inteligência artificial cuida do roteiro, das cenas e da composição.",cta:"Explorar modo automático"},{mode:"assisted" as const,title:"Criação assistida",icon:SlidersHorizontal,tag:"VOCÊ NA DIREÇÃO",copy:"Dê forma a cada detalhe. Defina a narrativa, escolha a direção visual e conduza a sua produção.",cta:"Explorar modo assistido"}].map(mode => <article className="mode-card" key={mode.mode}><span className="mode-tag">{mode.tag}</span><div className="mode-icon"><mode.icon size={18}/></div><h3 className="mode-title">{mode.title}</h3><p className="mode-copy">{mode.copy}</p><div className="mode-footer"><div className="flex gap-3"><span className="pill"><RectangleVertical size={11}/>9:16</span><span className="pill"><RectangleHorizontal size={13}/>16:9</span></div><Button asChild variant="link" className="h-auto p-0 text-[10px]"><Link to="/create" search={{ mode: mode.mode }}>{mode.cta}<ArrowUpRight/></Link></Button></div></article>)}</div>
+    <div className="section-heading"><div><h2>Um pouco de inspiração.</h2><p className="text-[10px] text-muted-foreground mt-2">Referências visuais para expandir seus horizontes.</p></div><span className="eyebrow text-[8px]">CURADORIA KALYXOR</span></div>
+    <div className="inspiration-grid">{[{image:cosmos,title:"Além do imaginável",genre:"SCI-FI · CINEMATOGRÁFICO",idea:"Uma jornada cinematográfica de um astronauta explorando novos mundos."},{image:motion,title:"O movimento é a mensagem",genre:"AUTOMOTIVO · LIFESTYLE",idea:"Um filme automotivo noturno, com reflexos e movimento em um túnel iluminado."}].map(item => <article className="inspiration" key={item.title}><div className="inspiration-image"><img src={item.image} loading="lazy" width={1088} height={608} alt={item.title}/></div><div className="inspiration-detail"><div><p>{item.title}</p><p className="mt-1.5 text-[8px] text-muted-foreground tracking-widest">{item.genre}</p></div><Button asChild variant="ghost" size="icon"><Link to="/create" search={{ idea:item.idea }} aria-label={`Usar inspiração: ${item.title}`}><ArrowUpRight/></Link></Button></div></article>)}</div>
+  </StudioShell>;
 }
