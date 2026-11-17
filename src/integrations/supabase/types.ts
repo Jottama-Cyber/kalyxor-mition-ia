@@ -14,13 +14,480 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assets: {
+        Row: {
+          asset_type: string
+          bucket_id: string
+          checksum: string | null
+          created_at: string
+          created_by: string
+          file_name: string
+          id: string
+          metadata: Json
+          mime_type: string | null
+          project_id: string | null
+          scene_id: string | null
+          size_bytes: number | null
+          storage_path: string
+          workspace_id: string
+        }
+        Insert: {
+          asset_type: string
+          bucket_id: string
+          checksum?: string | null
+          created_at?: string
+          created_by: string
+          file_name: string
+          id?: string
+          metadata?: Json
+          mime_type?: string | null
+          project_id?: string | null
+          scene_id?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          workspace_id: string
+        }
+        Update: {
+          asset_type?: string
+          bucket_id?: string
+          checksum?: string | null
+          created_at?: string
+          created_by?: string
+          file_name?: string
+          id?: string
+          metadata?: Json
+          mime_type?: string | null
+          project_id?: string | null
+          scene_id?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assets_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "assets_scene_id_workspace_id_project_id_fkey"
+            columns: ["scene_id", "workspace_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "scenes"
+            referencedColumns: ["id", "workspace_id", "project_id"]
+          },
+        ]
+      }
+      generation_jobs: {
+        Row: {
+          agent_key: string | null
+          attempts: number
+          created_at: string
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          idempotency_key: string | null
+          input_data: Json
+          job_type: string
+          max_attempts: number
+          model: string | null
+          output_data: Json | null
+          project_id: string | null
+          provider: string | null
+          requested_by: string | null
+          scene_id: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          agent_key?: string | null
+          attempts?: number
+          created_at?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          idempotency_key?: string | null
+          input_data?: Json
+          job_type: string
+          max_attempts?: number
+          model?: string | null
+          output_data?: Json | null
+          project_id?: string | null
+          provider?: string | null
+          requested_by?: string | null
+          scene_id?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          agent_key?: string | null
+          attempts?: number
+          created_at?: string
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          idempotency_key?: string | null
+          input_data?: Json
+          job_type?: string
+          max_attempts?: number
+          model?: string | null
+          output_data?: Json | null
+          project_id?: string | null
+          provider?: string | null
+          requested_by?: string | null
+          scene_id?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generation_jobs_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "generation_jobs_scene_id_workspace_id_project_id_fkey"
+            columns: ["scene_id", "workspace_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "scenes"
+            referencedColumns: ["id", "workspace_id", "project_id"]
+          },
+        ]
+      }
+      job_events: {
+        Row: {
+          created_at: string
+          event_data: Json
+          event_type: string
+          id: string
+          job_id: string
+          message: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_data?: Json
+          event_type: string
+          id?: string
+          job_id: string
+          message?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          event_data?: Json
+          event_type?: string
+          id?: string
+          job_id?: string
+          message?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_events_job_id_workspace_id_fkey"
+            columns: ["job_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "generation_jobs"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          preferences: Json
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          preferences?: Json
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          preferences?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          format: string
+          id: string
+          language: string
+          metadata: Json
+          status: string
+          target_duration_seconds: number | null
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          format?: string
+          id?: string
+          language?: string
+          metadata?: Json
+          status?: string
+          target_duration_seconds?: number | null
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          format?: string
+          id?: string
+          language?: string
+          metadata?: Json
+          status?: string
+          target_duration_seconds?: number | null
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scenes: {
+        Row: {
+          continuity_notes: string | null
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          metadata: Json
+          narration_text: string | null
+          order_index: number
+          project_id: string
+          script_id: string | null
+          status: string
+          title: string
+          updated_at: string
+          visual_prompt: string | null
+          workspace_id: string
+        }
+        Insert: {
+          continuity_notes?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          metadata?: Json
+          narration_text?: string | null
+          order_index: number
+          project_id: string
+          script_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          visual_prompt?: string | null
+          workspace_id: string
+        }
+        Update: {
+          continuity_notes?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          metadata?: Json
+          narration_text?: string | null
+          order_index?: number
+          project_id?: string
+          script_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          visual_prompt?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scenes_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "scenes_script_id_workspace_id_project_id_fkey"
+            columns: ["script_id", "workspace_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "scripts"
+            referencedColumns: ["id", "workspace_id", "project_id"]
+          },
+        ]
+      }
+      scripts: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          language: string
+          project_id: string
+          status: string
+          title: string
+          version_number: number
+          workspace_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          created_by: string
+          id?: string
+          language?: string
+          project_id: string
+          status?: string
+          title?: string
+          version_number: number
+          workspace_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          language?: string
+          project_id?: string
+          status?: string
+          title?: string
+          version_number?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scripts_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      workspace_members: {
+        Row: {
+          created_at: string
+          id: string
+          joined_at: string
+          role: string
+          status: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          joined_at?: string
+          role: string
+          status?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          joined_at?: string
+          role?: string
+          status?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          settings: Json
+          status: string
+          updated_at: string
+          workspace_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          settings?: Json
+          status?: string
+          updated_at?: string
+          workspace_type?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          settings?: Json
+          status?: string
+          updated_at?: string
+          workspace_type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_script_version: {
+        Args: {
+          p_content: string
+          p_language?: string
+          p_project_id: string
+          p_title: string
+        }
+        Returns: string
+      }
+      has_workspace_role: {
+        Args: { p_roles: string[]; p_workspace_id: string }
+        Returns: boolean
+      }
+      is_workspace_member: {
+        Args: { p_workspace_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
