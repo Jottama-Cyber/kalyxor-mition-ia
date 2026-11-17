@@ -32,4 +32,6 @@ use the editor.
 ## Studio architecture
 - Use top-level TanStack content routes and the reusable StudioShell for the presentation workspace; no route currently exposes private data.
 - Keep browser-safe production contracts in src/lib/studio.ts and add future engine access through server-side adapters; never call privileged production services from browser code.
-- Until authentication and the data architecture are approved, entry and administrative pages remain explicit unavailable surfaces and perform no account or database operations.
+- AuthProvider owns the single Supabase auth subscriber and wraps Outlet inside QueryClientProvider; use the existing browser client so session storage and bearer attachment remain consistent.
+- Mark private React Query data with meta.private=true or a query key starting with "private"; logout cancels and removes only those queries to preserve public cache.
+- UI authentication does not gate studio routes or grant administrative permissions; database provisioning stays in existing signup triggers to avoid duplicate writes.

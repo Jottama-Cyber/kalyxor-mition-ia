@@ -3,3 +3,10 @@
 - [x] Create dashboard, creation workspace, library, credits, account, prepared entry and administration surfaces.
 - [x] Define browser-safe audiovisual engine contracts without production calls or database changes.
 - [x] Check navigation, creation controls, and desktop/mobile presentation.
+
+# Authentication — stage 1
+- [x] Add global session lifecycle and email signup/login/logout with existing Supabase.
+- [x] Replace entry page and connect account/logout navigation without protecting routes.
+- [x] Test validation, session lifecycle and private-only cache cleanup; verify public UI.
+- [x] Deliver exact changed files, source and verification limits.
+- [ ] Verify hosted signup/login/logout end-to-end: external unmanaged Supabase session is unavailable; hosted email settings and trigger execution remain unverified.
