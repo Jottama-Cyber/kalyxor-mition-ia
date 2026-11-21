@@ -10,3 +10,9 @@
 - [x] Test validation, session lifecycle and private-only cache cleanup; verify public UI.
 - [x] Deliver exact changed files, source and verification limits.
 - [ ] Verify hosted signup/login/logout end-to-end: external unmanaged Supabase session is unavailable; hosted email settings and trigger execution remain unverified.
+
+# Authentication centralizer — authorized stage 1 only
+- [x] Implement browser-only session states, a single listener, revision control and explicit retry.
+- [x] Integrate AuthProvider and coordinate private cache on identity changes without altering routes.
+- [x] Run existing and concurrency tests; inspect automatic compilation and TypeScript evidence.
+- [x] Deliver audit evidence and limitations without starting stage 2.

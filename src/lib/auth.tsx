@@ -4,11 +4,15 @@ import { useRouter } from "@tanstack/react-router";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { isPrivateQuery } from "./auth-validation";
+import { subscribeAuth, retryAuthSession, type SessionState, type AuthStatus } from "./auth-session";
 
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
   loading: boolean;
+  status: AuthStatus;
+  error: Error | null;
+  retryAuthSession: () => Promise<SessionState>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ needsConfirmation: boolean }>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -17,49 +21,63 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const mounted = useRef(false);
+  const [state, setState] = useState<SessionState>({ status: "loading", session: null, error: null });
   const busy = useRef(false);
   const queryClient = useQueryClient();
   const router = useRouter();
 
   useEffect(() => {
-    mounted.current = true;
     let active = true;
     let revision = 0;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      revision += 1;
+    let previousUserId: string | undefined;
+    let transitioning = false;
+    let needsCleanup = false;
+    let needsInvalidation = false;
+    let coordination: Promise<void> = Promise.resolve();
+    const unsubscribe = subscribeAuth((nextState, event) => {
       if (!active) return;
-      setSession(nextSession);
-      setLoading(false);
-      // Never await or call another auth method inside Supabase's callback.
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        queueMicrotask(() => {
-          if (!active) return;
-          void router.invalidate();
-          if (event === "SIGNED_OUT") {
-            void queryClient.cancelQueries({ predicate: isPrivateQuery }).then(() => {
-              if (active) queryClient.removeQueries({ predicate: isPrivateQuery });
-            });
-          }
-        });
+      const nextUserId = nextState.session?.user.id;
+      const identityChanged = Boolean(previousUserId && nextUserId && previousUserId !== nextUserId);
+      const signedOut = event === "SIGNED_OUT" || Boolean(previousUserId && !nextUserId && nextState.status === "unauthenticated");
+      previousUserId = nextUserId;
+      const ownRevision = ++revision;
+      const clean = identityChanged || signedOut;
+      needsCleanup ||= clean;
+      needsInvalidation ||= event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED";
+      if (needsCleanup || transitioning) {
+        transitioning = true;
+        setState({ status: "loading", session: null, error: null });
+      } else {
+        setState(nextState);
       }
-    });
-    const initialRevision = revision;
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active || revision !== initialRevision) return;
-      setSession(error ? null : data.session);
-      setLoading(false);
-    }).catch(() => {
-      if (!active || revision !== initialRevision) return;
-      setSession(null);
-      setLoading(false);
+      // Observers are synchronous; cache cancellation and router work run after the listener stack.
+      queueMicrotask(() => {
+        if (!active) return;
+        coordination = coordination.then(async () => {
+          if (!active) return;
+          if (needsCleanup) {
+            await queryClient.cancelQueries({ predicate: isPrivateQuery });
+            queryClient.removeQueries({ predicate: isPrivateQuery });
+            needsCleanup = false;
+          }
+          if (!active || ownRevision !== revision) return;
+          transitioning = false;
+          setState(nextState);
+          if (needsInvalidation) {
+            needsInvalidation = false;
+            await router.invalidate();
+          }
+        }).catch(() => {
+          if (!active || ownRevision !== revision) return;
+          // Do not expose the next identity if private-cache coordination failed.
+          transitioning = false;
+          setState({ status: "error", session: null, error: new Error("Não foi possível atualizar o acesso. Tente novamente.") });
+        });
+      });
     });
     return () => {
       active = false;
-      mounted.current = false;
-      subscription.unsubscribe();
+      unsubscribe();
     };
   }, [queryClient, router]);
 
@@ -96,12 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.removeQueries({ predicate: isPrivateQuery });
       const { error } = await supabase.auth.signOut();
       if (error) throw new Error("Não foi possível sair. Tente novamente.");
-      if (mounted.current) setSession(null);
       await router.navigate({ to: "/auth", replace: true });
     });
   }
 
-  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signUp, signIn, signOut }}>{children}</AuthContext.Provider>;
+  const session = state.session;
+  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading: state.status === "loading", status: state.status, error: state.error, retryAuthSession, signUp, signIn, signOut }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
