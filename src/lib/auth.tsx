@@ -30,10 +30,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     let revision = 0;
     let previousUserId: string | undefined;
-    let transitioning = false;
-    let needsCleanup = false;
-    let needsInvalidation = false;
+    // Monotonic generations: a task only records the generation it actually processed,
+    // so an older task can never consume a request that belongs to a newer event.
+    let requestedCleanupRevision = 0;
+    let completedCleanupRevision = 0;
+    let requestedInvalidationRevision = 0;
+    let completedInvalidationRevision = 0;
     let coordination: Promise<void> = Promise.resolve();
+    const cleanupPending = () => completedCleanupRevision < requestedCleanupRevision;
     const unsubscribe = subscribeAuth((nextState, event) => {
       if (!active) return;
       const nextUserId = nextState.session?.user.id;
@@ -41,36 +45,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const signedOut = event === "SIGNED_OUT" || Boolean(previousUserId && !nextUserId && nextState.status === "unauthenticated");
       previousUserId = nextUserId;
       const ownRevision = ++revision;
-      const clean = identityChanged || signedOut;
-      needsCleanup ||= clean;
-      needsInvalidation ||= event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED";
-      if (needsCleanup || transitioning) {
-        transitioning = true;
-        setState({ status: "loading", session: null, error: null });
-      } else {
-        setState(nextState);
-      }
+      if (identityChanged || signedOut) requestedCleanupRevision = ownRevision;
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") requestedInvalidationRevision = ownRevision;
+      // Neutral while any cleanup generation is still unprocessed.
+      setState(cleanupPending() ? { status: "loading", session: null, error: null } : nextState);
       // Observers are synchronous; cache cancellation and router work run after the listener stack.
       queueMicrotask(() => {
         if (!active) return;
         coordination = coordination.then(async () => {
-          if (!active) return;
-          if (needsCleanup) {
+          while (active && cleanupPending()) {
+            const target = requestedCleanupRevision;
             await queryClient.cancelQueries({ predicate: isPrivateQuery });
             queryClient.removeQueries({ predicate: isPrivateQuery });
-            needsCleanup = false;
+            completedCleanupRevision = Math.max(completedCleanupRevision, target);
           }
-          if (!active || ownRevision !== revision) return;
-          transitioning = false;
+          if (!active || ownRevision !== revision || cleanupPending()) return;
           setState(nextState);
-          if (needsInvalidation) {
-            needsInvalidation = false;
-            await router.invalidate();
+          if (completedInvalidationRevision < requestedInvalidationRevision) {
+            const target = requestedInvalidationRevision;
+            try {
+              await router.invalidate();
+              completedInvalidationRevision = Math.max(completedInvalidationRevision, target);
+            } catch {
+              // Not marked complete: the next coordination task retries the invalidation.
+              console.warn("Não foi possível atualizar as páginas após a mudança de acesso.");
+            }
           }
         }).catch(() => {
+          // Queue stays usable; the unprocessed cleanup generation keeps the next identity hidden.
           if (!active || ownRevision !== revision) return;
-          // Do not expose the next identity if private-cache coordination failed.
-          transitioning = false;
           setState({ status: "error", session: null, error: new Error("Não foi possível atualizar o acesso. Tente novamente.") });
         });
       });

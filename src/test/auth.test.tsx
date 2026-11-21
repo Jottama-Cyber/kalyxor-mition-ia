@@ -184,4 +184,119 @@ describe("Global auth lifecycle", () => {
     await screen.findByText("latest-user");
     expect(auth.user?.id).toBe("latest-user");
   });
+});describe("Auth coordination by generation", () => {
+  const user = (id: string) => ({ user: { id } }) as Session;
+  function gate() {
+    const resolvers: Array<() => void> = [];
+    return { resolvers, impl: () => new Promise<void>(r => { resolvers.push(r); }) };
+  }
+  async function start(client: QueryClient) {
+    mocks.getSession.mockResolvedValue({ data: { session }, error: null });
+    mount(client); await screen.findByText("test-user");
+  }
+  it("A → B → C with the first cleanup suspended still cleans C's cache", async () => {
+    const client = new QueryClient();
+    const g = gate();
+    const cancel = vi.spyOn(client, "cancelQueries").mockImplementation(g.impl);
+    await start(client);
+    act(() => listener("SIGNED_IN", user("B")));
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+    act(() => listener("SIGNED_IN", user("C")));
+    client.setQueryData(["private", "B", "projects"], ["b"]);
+    await act(async () => { g.resolvers[0]!(); });
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(2));
+    expect(auth.user).toBeNull();
+    await act(async () => { g.resolvers[1]!(); });
+    await screen.findByText("C");
+    expect(client.getQueryData(["private", "B", "projects"])).toBeUndefined();
+  });
+  it("A → B → C → D with several pending operations releases only D after all cleanups", async () => {
+    const client = new QueryClient();
+    const g = gate();
+    const cancel = vi.spyOn(client, "cancelQueries").mockImplementation(g.impl);
+    await start(client);
+    act(() => listener("SIGNED_IN", user("B")));
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+    act(() => { listener("SIGNED_IN", user("C")); listener("SIGNED_IN", user("D")); });
+    client.setQueryData(["private", "C", "x"], 1);
+    await act(async () => { g.resolvers[0]!(); });
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(2));
+    expect(auth.user).toBeNull();
+    await act(async () => { g.resolvers[1]!(); });
+    await screen.findByText("D");
+    expect(client.getQueryData(["private", "C", "x"])).toBeUndefined();
+  });
+  it("logout during an identity change ends signed out with cleanup done", async () => {
+    const client = new QueryClient();
+    const g = gate();
+    const cancel = vi.spyOn(client, "cancelQueries").mockImplementation(g.impl);
+    await start(client);
+    act(() => listener("SIGNED_IN", user("B")));
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+    act(() => listener("SIGNED_OUT", null));
+    client.setQueryData(["private", "B", "x"], 1);
+    await act(async () => { g.resolvers[0]!(); });
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(2));
+    expect(auth.status).toBe("loading");
+    await act(async () => { g.resolvers[1]!(); });
+    await screen.findByText("signed-out");
+    expect(client.getQueryData(["private", "B", "x"])).toBeUndefined();
+  });
+  it("an old task never releases the wrong user", async () => {
+    const client = new QueryClient();
+    const g = gate();
+    vi.spyOn(client, "cancelQueries").mockImplementation(g.impl);
+    await start(client);
+    const seen: Array<string | undefined> = [];
+    act(() => listener("SIGNED_IN", user("B")));
+    await waitFor(() => expect(g.resolvers).toHaveLength(1));
+    act(() => listener("SIGNED_IN", user("C")));
+    await act(async () => { g.resolvers[0]!(); });
+    seen.push(auth.user?.id);
+    await waitFor(() => expect(g.resolvers).toHaveLength(2));
+    await act(async () => { g.resolvers[1]!(); });
+    await screen.findByText("C");
+    expect(seen).toEqual([undefined]);
+  });
+  it("cancelQueries failure keeps the UI protected and the queue usable", async () => {
+    const client = new QueryClient();
+    client.setQueryData(["private", "test-user", "p"], 1);
+    const cancel = vi.spyOn(client, "cancelQueries").mockRejectedValueOnce(new Error("x"));
+    await start(client);
+    await act(async () => { listener("SIGNED_IN", user("B")); });
+    await waitFor(() => expect(auth.status).toBe("error"));
+    expect(auth.user).toBeNull();
+    await act(async () => { listener("TOKEN_REFRESHED", user("B")); });
+    await screen.findByText("B");
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(client.getQueryData(["private", "test-user", "p"])).toBeUndefined();
+  });
+  it("router.invalidate failure is not marked complete and is retried", async () => {
+    const client = new QueryClient();
+    await start(client);
+    mocks.invalidate.mockRejectedValueOnce(new Error("loader")).mockResolvedValue(undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await act(async () => { listener("SIGNED_IN", user("B")); });
+    await screen.findByText("B");
+    await waitFor(() => expect(mocks.invalidate).toHaveBeenCalledTimes(1));
+    await act(async () => { listener("TOKEN_REFRESHED", user("B")); });
+    await waitFor(() => expect(mocks.invalidate).toHaveBeenCalledTimes(2));
+    await act(async () => { listener("TOKEN_REFRESHED", user("B")); });
+    expect(mocks.invalidate).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+  it("preserves the preventive cleanup before supabase signOut", async () => {
+    const client = new QueryClient();
+    client.setQueryData(["private", "test-user", "p"], 1);
+    await start(client);
+    let cacheAtSignOut: unknown = "unset";
+    mocks.signOut.mockImplementation(async () => {
+      cacheAtSignOut = client.getQueryData(["private", "test-user", "p"]);
+      listener("SIGNED_OUT", null);
+      return { error: null };
+    });
+    await act(async () => { await auth.signOut(); });
+    expect(cacheAtSignOut).toBeUndefined();
+    await screen.findByText("signed-out");
+  });
 });
