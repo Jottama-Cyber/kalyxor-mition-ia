@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StudioShell, PageHeading } from "@/components/studio-shell";
 import { studioHead } from "@/lib/studio";
-export const Route = createFileRoute("/library")({ head: () => studioHead("Minha biblioteca", "O espaço para seus futuros projetos e vídeos no KALYXOR MOTION IA."), component: LibraryPage });
+export const Route = createFileRoute("/_authenticated/library")({ head: () => studioHead("Minha biblioteca", "O espaço para seus futuros projetos e vídeos no KALYXOR MOTION IA."), component: LibraryPage });
 function LibraryPage() {
  const [filter,setFilter] = useState("Todos");
  const [query,setQuery] = useState("");

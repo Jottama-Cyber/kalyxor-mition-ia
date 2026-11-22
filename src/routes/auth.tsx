@@ -10,8 +10,10 @@ import { StudioShell, PageHeading } from "@/components/studio-shell";
 import { useAuth } from "@/lib/auth";
 import { signInSchema, signUpSchema } from "@/lib/auth-validation";
 import { studioHead } from "@/lib/studio";
+import { sanitizeRedirect } from "@/lib/route-guard";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string | undefined } => ({ redirect: search["redirect"] === undefined ? undefined : sanitizeRedirect(search["redirect"]) }),
   head: () => studioHead("Entrar ou criar conta", "Entre ou crie sua conta no estúdio KALYXOR MOTION IA."),
   component: AuthPage,
 });
@@ -19,6 +21,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { user, loading, signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const destination = sanitizeRedirect(search.redirect);
   const [mode, setMode] = useState("signin");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -52,11 +56,11 @@ function AuthPage() {
         if (!mounted.current) return;
         form.reset();
         if (result.needsConfirmation) setSuccess("Cadastro recebido. Verifique seu e-mail para confirmar sua conta antes de entrar.");
-        else await navigate({ to: "/", replace: true });
+        else await navigate({ href: destination, replace: true });
       } else {
         await signIn(parsed.data.email, parsed.data.password);
         form.reset();
-        if (mounted.current) await navigate({ to: "/", replace: true });
+        if (mounted.current) await navigate({ href: destination, replace: true });
       }
     } catch (failure) {
       if (mounted.current) setError(failure instanceof Error ? failure.message : "Não foi possível concluir. Tente novamente.");
@@ -76,7 +80,7 @@ function AuthPage() {
     <PageHeading eyebrow="BEM-VINDO À KALYXOR" title="O seu universo criativo espera." description="Uma ideia entra. Um vídeo pronto sai." />
     <div className="mx-auto mt-10 w-full max-w-md pb-10">
       {loading ? <div className="flex items-center justify-center gap-3 py-12 text-muted-foreground" role="status"><LoaderCircle className="animate-spin motion-reduce:animate-none" /> Recuperando acesso…</div>
-        : user ? <div className="space-y-6"><LockKeyhole className="text-gold" /><h2 className="text-xl">Você já está conectado.</h2><p className="break-all text-muted-foreground">{user.email}</p><Button asChild variant="gold"><Link to="/">Ir para o estúdio<ArrowRight /></Link></Button></div>
+        : user ? <div className="space-y-6"><LockKeyhole className="text-gold" /><h2 className="text-xl">Você já está conectado.</h2><p className="break-all text-muted-foreground">{user.email}</p><Button variant="gold" onClick={() => void navigate({ href: destination, replace: true })}>Ir para o estúdio<ArrowRight /></Button></div>
         : <Tabs value={mode} onValueChange={(value) => { if (pending) return; setMode(value); setError(""); setSuccess(""); setFields({}); }}>
           <TabsList className="grid w-full grid-cols-2"><TabsTrigger value="signin" disabled={pending}>Entrar</TabsTrigger><TabsTrigger value="signup" disabled={pending}>Criar conta</TabsTrigger></TabsList>
           {["signin", "signup"].map(tab => <TabsContent key={tab} value={tab} className="mt-7">

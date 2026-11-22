@@ -34,5 +34,5 @@ use the editor.
 - Keep browser-safe production contracts in src/lib/studio.ts and add future engine access through server-side adapters; never call privileged production services from browser code.
 - The browser-only auth-session store owns the single Supabase subscriber and revision-controlled reads; AuthProvider observes it inside QueryClientProvider so SSR never shares session state.
 - Mark private React Query data with meta.private=true or a query key starting with "private"; logout cancels and removes only those queries to preserve public cache.
-- UI authentication does not gate studio routes or grant administrative permissions; database provisioning stays in existing signup triggers to avoid duplicate writes.
+- Private pages live under the ssr:false `_authenticated` layout whose beforeLoad uses only getInitialSession(); only an explicit unauthenticated state redirects (loading/error show recovery), redirects pass sanitizeRedirect, and the UI gate never replaces server-side auth/RLS. Database provisioning stays in existing signup triggers.
 - Identity changes keep AuthProvider neutral until private-query cancellation/removal finishes; future private query keys must include userId to prevent cross-identity reuse. Query cancellation is not token revocation and only aborts transport when that transport consumes its signal.

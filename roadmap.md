@@ -16,3 +16,5 @@
 - [x] Integrate AuthProvider and coordinate private cache on identity changes without altering routes.
 - [x] Run existing and concurrency tests; inspect automatic compilation and TypeScript evidence.
 - [x] Deliver audit evidence and limitations without starting stage 2.
+- [x] Etapa 2.1: layout protegido, migração de rotas privadas, redirect seguro, /admin restrito
+- [ ] Etapa 2.2/2.3: aguardando auditoria e aprovação

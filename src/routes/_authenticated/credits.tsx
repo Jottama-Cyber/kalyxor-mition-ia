@@ -2,5 +2,5 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Coins, Info } from "lucide-react";
 import { StudioShell, PageHeading } from "@/components/studio-shell";
 import { studioHead } from "@/lib/studio";
-export const Route = createFileRoute("/credits")({ head: () => studioHead("Créditos", "Acompanhe a preparação do sistema de créditos do estúdio KALYXOR."), component: CreditsPage });
+export const Route = createFileRoute("/_authenticated/credits")({ head: () => studioHead("Créditos", "Acompanhe a preparação do sistema de créditos do estúdio KALYXOR."), component: CreditsPage });
 function CreditsPage() { return <StudioShell><PageHeading eyebrow="ENERGIA PARA A SUA CRIATIVIDADE" title="Seus créditos" description="O próximo capítulo da sua produção."/><div className="empty-state"><Coins size={38} strokeWidth={1}/><p className="eyebrow">SALDO DISPONÍVEL</p><p className="text-5xl my-5 font-display">—</p><h2 className="text-xl">Novas possibilidades estão chegando.</h2><p className="page-subtitle">Planos, recargas e consumo de créditos ainda não estão disponíveis.</p></div><div className="notice"><Info size={18} className="text-gold shrink-0"/><p>Nenhum crédito é consumido nesta edição de apresentação. Valores e condições serão definidos antes da ativação.</p></div></StudioShell>; }

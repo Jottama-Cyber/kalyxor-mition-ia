@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { StudioShell, PageHeading } from "@/components/studio-shell";
 import { studioHead, type CreationMode, type VideoFormat } from "@/lib/studio";
 
-export const Route = createFileRoute("/create")({
+export const Route = createFileRoute("/_authenticated/create")({
   validateSearch: (search: Record<string, unknown>): { mode?: CreationMode | undefined; idea?: string | undefined } => ({ mode: search["mode"] === "assisted" ? "assisted" : search["mode"] === "automatic" ? "automatic" : undefined, idea: typeof search["idea"] === "string" ? search["idea"] : undefined }),
   head: () => studioHead("Criar vídeo", "Prepare sua ideia, escolha criação automática ou assistida e o formato do seu futuro vídeo."),
   component: CreatePage,
