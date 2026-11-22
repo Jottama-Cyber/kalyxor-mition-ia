@@ -2,17 +2,8 @@ import { createFileRoute, Outlet, redirect, useRouter, type ErrorComponentProps 
 import { useState } from "react";
 import { LoaderCircle, RefreshCw, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getInitialSession, retryAuthSession, type SessionState } from "@/lib/auth-session";
-import { AuthRecoveryError, resolveRouteAccess, sanitizeRedirect } from "@/lib/route-guard";
-
-const SESSION_TIMEOUT_MS = 10_000;
-
-function withTimeout(promise: Promise<SessionState>): Promise<SessionState> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve({ status: "loading", session: null, error: null }), SESSION_TIMEOUT_MS);
-    void promise.then((state) => { clearTimeout(timer); resolve(state); });
-  });
-}
+import { getInitialSession, retryAuthSession } from "@/lib/auth-session";
+import { AuthRecoveryError, resolveRouteAccess, sanitizeRedirect, withTimeout } from "@/lib/route-guard";
 
 export const Route = createFileRoute("/_authenticated")({
   // The session lives in browser storage, so this gate only runs in the browser.
