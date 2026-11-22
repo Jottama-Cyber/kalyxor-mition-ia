@@ -63,3 +63,12 @@ describe("sanitizeRedirect hardening", () => {
     }
   });
 });
+
+describe("sanitizeRedirect auth loop guard", () => {
+  for (const value of ["/auth", "/auth?tab=signup", "/auth?redirect=/create"]) {
+    it(`sends ${value} to /`, () => { expect(sanitizeRedirect(value)).toBe("/"); });
+  }
+  for (const value of ["/create?mode=assisted#preview", "/library?sort=desc&page=2"]) {
+    it(`keeps ${value}`, () => { expect(sanitizeRedirect(value)).toBe(value); });
+  }
+});
