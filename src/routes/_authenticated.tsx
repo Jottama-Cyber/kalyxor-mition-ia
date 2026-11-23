@@ -3,6 +3,7 @@ import { useState } from "react";
 import { LoaderCircle, RefreshCw, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getInitialSession, retryAuthSession } from "@/lib/auth-session";
+import { WorkspaceProvider } from "@/lib/workspace-context";
 import { AuthRecoveryError, resolveRouteAccess, sanitizeRedirect, withTimeout } from "@/lib/route-guard";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/_authenticated")({
   pendingComponent: AuthPending,
   pendingMs: 0,
   errorComponent: AuthRecovery,
-  component: () => <Outlet />,
+  component: () => <WorkspaceProvider><Outlet /></WorkspaceProvider>,
 });
 
 function AuthPending() {
