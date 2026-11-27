@@ -17,4 +17,12 @@
 - [x] Run existing and concurrency tests; inspect automatic compilation and TypeScript evidence.
 - [x] Deliver audit evidence and limitations without starting stage 2.
 - [x] Etapa 2.1: layout protegido, migração de rotas privadas, redirect seguro, /admin restrito
-- [ ] Etapa 2.2/2.3: aguardando auditoria e aprovação
+- [x] WorkspaceProvider: seleção de estúdio e isolamento por identidade.
+
+# Produto — roteiro aprovado
+- [ ] Etapa 1: salvar projetos pela RPC existente, biblioteca real e contagem no estúdio.
+- [ ] Verificar criação → biblioteca → contagem com sessão real: acesso de teste indisponível no Supabase externo.
+- [ ] Etapa 2: página dedicada do projeto e linha do tempo (próximo ciclo).
+- [ ] Etapa 3: gestão de cenas (depende de autorização específica da migration).
+- [ ] Etapa 4: versões de roteiro (próximo ciclo).
+- [ ] Etapa 5: produção e mídias (depende do motor Python/FastAPI).
