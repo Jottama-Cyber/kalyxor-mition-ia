@@ -471,6 +471,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_project: {
+        Args: {
+          p_description?: string
+          p_format?: string
+          p_initial_idea?: string
+          p_language?: string
+          p_target_duration_seconds?: number
+          p_title: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       create_script_version: {
         Args: {
           p_content: string
