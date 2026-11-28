@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProjectSchema, projectRpcArgs, projectPageRange, escapeProjectSearch } from "@/lib/projects";
+import { createProjectSchema, projectDetailSchema, projectRpcArgs, projectPageRange, escapeProjectSearch } from "@/lib/projects";
 
 const input = {
   workspaceId: "8dc2a2b7-927a-408e-b82a-90d36da43ed7", title: "Meu filme", idea: "Uma jornada cinematográfica",
@@ -24,4 +24,7 @@ describe("Project creation contracts", () => {
   it("uses the twelve-item first page without an unbounded query", () => expect(projectPageRange(0)).toEqual([0, 11]));
   it("does not skip or repeat rows between pages", () => expect(projectPageRange(1)).toEqual([12, 23]));
   it("escapes wildcard search characters", () => expect(escapeProjectSearch("100%_filme\\" )).toBe("100\\%\\_filme\\\\"));
+  it("requires a valid project UUID for detail reads", () => expect(projectDetailSchema.safeParse({ workspaceId: input.workspaceId, projectId: "invalid" }).success).toBe(false));
+  it("requires a valid workspace UUID for detail reads", () => expect(projectDetailSchema.safeParse({ workspaceId: "invalid", projectId: input.workspaceId }).success).toBe(false));
+  it("rejects negative scene pages", () => expect(projectDetailSchema.safeParse({ workspaceId: input.workspaceId, projectId: input.workspaceId, page: -1 }).success).toBe(false));
 });

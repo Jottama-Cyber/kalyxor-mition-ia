@@ -41,3 +41,4 @@ use the editor.
 - Resolve the workspace before mounting keyed project forms/lists; suspense queries start inside that scope rather than a route loader because workspace selection is asynchronous and client-owned.
 - Store creative mode and assisted direction as readable project description through the existing RPC; do not add metadata arguments or mutate database signatures to store these choices.
 - The public dashboard loads only an authenticated client-side exact count across the user's visible workspaces; never fetch private data in its SSR loader or mount WorkspaceProvider outside the authenticated subtree.
+- Project detail reads scope the project, latest script and paginated scenes by both workspace and project through user-authenticated server functions; this keeps detail views tenant-isolated without introducing write permissions.

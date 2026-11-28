@@ -6,6 +6,11 @@ export const projectStatusLabels: Record<string, string> = {
   draft: "Rascunho", in_progress: "Em andamento", paused: "Pausado", completed: "Concluído", archived: "Arquivado",
 };
 export const PROJECT_PAGE_SIZE = 12;
+export const projectDetailSchema = z.object({
+  workspaceId: z.string().uuid(),
+  projectId: z.string().uuid(),
+  page: z.number().int().min(0).max(100000).default(0),
+});
 export const createProjectSchema = z.object({
   workspaceId: z.string().uuid(),
   title: z.string().trim().min(1, "Dê um título ao projeto.").max(200, "Use até 200 caracteres no título."),

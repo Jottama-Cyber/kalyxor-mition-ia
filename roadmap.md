@@ -20,9 +20,10 @@
 - [x] WorkspaceProvider: seleção de estúdio e isolamento por identidade.
 
 # Produto — roteiro aprovado
-- [ ] Etapa 1: salvar projetos pela RPC existente, biblioteca real e contagem no estúdio.
+- [x] Etapa 1: salvar projetos pela RPC existente, biblioteca real e contagem no estúdio.
 - [ ] Verificar criação → biblioteca → contagem com sessão real: acesso de teste indisponível no Supabase externo.
-- [ ] Etapa 2: página dedicada do projeto e linha do tempo (próximo ciclo).
+- [x] Etapa 2: página dedicada do projeto, roteiro atual e sequência paginada de cenas existentes (somente leitura).
+- [ ] Verificar biblioteca → projeto → roteiro/cenas com sessão real: acesso de teste indisponível no Supabase externo.
 - [ ] Etapa 3: gestão de cenas (depende de autorização específica da migration).
 - [ ] Etapa 4: versões de roteiro (próximo ciclo).
 - [ ] Etapa 5: produção e mídias (depende do motor Python/FastAPI).

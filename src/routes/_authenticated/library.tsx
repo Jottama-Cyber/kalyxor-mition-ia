@@ -1,7 +1,7 @@
 import { CatchBoundary, createFileRoute, Link } from "@tanstack/react-router";
 import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FolderOpen, Plus, Search, RefreshCw, ChevronLeft, ChevronRight, RectangleVertical, RectangleHorizontal, Square, CircleCheck, LoaderCircle } from "lucide-react";
+import { FolderOpen, Plus, Search, RefreshCw, ChevronLeft, ChevronRight, RectangleVertical, RectangleHorizontal, Square, CircleCheck, LoaderCircle, ArrowUpRight } from "lucide-react";
 import { Suspense, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -71,6 +71,7 @@ function ProjectsList({ userId, workspaceId, search, status, page, setPage, canE
         <p className="mt-2 text-xs text-muted-foreground">{project.format === "vertical" ? "Vertical · 9:16" : project.format === "horizontal" ? "Horizontal · 16:9" : "Quadrado · 1:1"}{project.target_duration_seconds ? ` · ${project.target_duration_seconds}s` : ""}</p>
         {project.description && <p className="mt-4 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{project.description}</p>}
         <p className="mt-5 border-t border-border pt-4 text-[10px] text-muted-foreground">Criado em {new Date(project.created_at).toLocaleDateString("pt-BR")}</p>
+        <Button asChild variant="outline" className="mt-4 w-full"><Link to="/projects/$projectId" params={{ projectId: project.id }}>Abrir projeto<ArrowUpRight /></Link></Button>
       </article>;
     })}</div> : <div className="empty-state"><FolderOpen size={38} strokeWidth={1} /><h2 className="text-xl">{search || status !== "all" ? "Nenhum resultado encontrado" : "Um espaço para grandes histórias."}</h2><p className="page-subtitle">{search || status !== "all" ? "Nenhum projeto corresponde aos filtros selecionados." : "Seu primeiro projeto começa com uma ideia."}</p>{canEdit && <Button asChild variant="gold" className="mt-6"><Link to="/create"><Plus />Criar projeto</Link></Button>}</div>}
     {pages > 1 && <nav aria-label="Páginas de projetos" className="mt-6 flex items-center justify-center gap-4"><Button variant="outline" size="icon" disabled={page === 0} onClick={() => setPage(page - 1)} title="Página anterior" aria-label="Página anterior"><ChevronLeft /></Button><span className="text-xs text-muted-foreground">{page + 1} / {pages}</span><Button variant="outline" size="icon" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)} title="Próxima página" aria-label="Próxima página"><ChevronRight /></Button></nav>}

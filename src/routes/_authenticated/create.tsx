@@ -20,9 +20,8 @@ export const Route = createFileRoute("/_authenticated/create")({
 
 function CreatePage() {
   const workspace = useWorkspace();
-  const ready = workspace.userId && workspace.workspaceId && !workspace.isLoadingWorkspaces && !workspace.isSwitchingWorkspace;
   return <StudioShell><PageHeading eyebrow="DA IMAGINAÇÃO À TELA" title="Dê o primeiro passo." description="O seu próximo filme começa com uma ideia." />
-    {ready ? <CreateForm key={`${workspace.userId}:${workspace.workspaceId}`} userId={workspace.userId} workspaceId={workspace.workspaceId} canEdit={workspace.canEdit} /> : <div className="empty-state"><p className="page-subtitle" role="status">{workspace.isLoadingWorkspaces || workspace.isSwitchingWorkspace ? "Carregando seu estúdio…" : "Selecione um estúdio para criar seu projeto."}</p></div>}
+    {workspace.userId && workspace.workspaceId && !workspace.isLoadingWorkspaces && !workspace.isSwitchingWorkspace ? <CreateForm key={`${workspace.userId}:${workspace.workspaceId}`} userId={workspace.userId} workspaceId={workspace.workspaceId} canEdit={workspace.canEdit} /> : <div className="empty-state"><p className="page-subtitle" role="status">{workspace.isLoadingWorkspaces || workspace.isSwitchingWorkspace ? "Carregando seu estúdio…" : "Selecione um estúdio para criar seu projeto."}</p></div>}
   </StudioShell>;
 }
 
