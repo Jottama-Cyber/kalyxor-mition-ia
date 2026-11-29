@@ -42,3 +42,4 @@ use the editor.
 - Store creative mode and assisted direction as readable project description through the existing RPC; do not add metadata arguments or mutate database signatures to store these choices.
 - The public dashboard loads only an authenticated client-side exact count across the user's visible workspaces; never fetch private data in its SSR loader or mount WorkspaceProvider outside the authenticated subtree.
 - Project detail reads scope the project, latest script and paginated scenes by both workspace and project through user-authenticated server functions; this keeps detail views tenant-isolated without introducing write permissions.
+- Scene creation goes through the append_scene RPC (SECURITY DEFINER with internal role/status checks) via an authenticated server function; authenticated keeps no direct write grants on scenes.

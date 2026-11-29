@@ -40,7 +40,7 @@ const data = {
   projectId: "8929fbf1-6c14-4401-8c0b-dbb6a683d580", page: 1,
 };
 async function run(from: (table: string) => Query) {
-  const handler = captured.handlers.at(-1);
+  const handler = captured.handlers[3];
   if (!handler) throw new Error("Missing project detail handler");
   return handler({ data, context: { supabase: { from } } });
 }

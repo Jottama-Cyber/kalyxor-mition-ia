@@ -471,6 +471,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      append_scene: {
+        Args: {
+          p_continuity_notes: string
+          p_duration_seconds: number
+          p_narration_text: string
+          p_project_id: string
+          p_title: string
+          p_visual_prompt: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       create_project: {
         Args: {
           p_description?: string

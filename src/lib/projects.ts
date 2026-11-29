@@ -46,3 +46,13 @@ export function escapeProjectSearch(search: string) {
 export function projectPageRange(page: number): [number, number] {
   return [page * PROJECT_PAGE_SIZE, (page + 1) * PROJECT_PAGE_SIZE - 1];
 }
+export const appendSceneSchema = z.object({
+  workspaceId: z.string().uuid(),
+  projectId: z.string().uuid(),
+  title: z.string().trim().min(1, "Dê um título à cena.").max(200, "Use até 200 caracteres no título."),
+  visualPrompt: z.string().trim().max(5000, "Use até 5.000 caracteres na direção visual."),
+  narration: z.string().trim().max(5000, "Use até 5.000 caracteres na narração."),
+  duration: z.number().positive("A duração deve ser maior que zero.").max(600, "Use no máximo 600 segundos.").nullable(),
+  continuity: z.string().trim().max(2000, "Use até 2.000 caracteres nas notas."),
+});
+export type AppendSceneInput = z.infer<typeof appendSceneSchema>;

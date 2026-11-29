@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createProjectSchema, listProjectsSchema, projectDetailSchema, projectRpcArgs, projectPageRange, escapeProjectSearch } from "./projects";
+import { appendSceneSchema, createProjectSchema, listProjectsSchema, projectDetailSchema, projectRpcArgs, projectPageRange, escapeProjectSearch } from "./projects";
 
 export const createProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -59,4 +59,23 @@ export const getProjectDetail = createServerFn({ method: "POST" })
     ]);
     if (script.error || scenes.error) throw new Error("Não foi possível carregar o roteiro e as cenas. Tente novamente.");
     return { project: project.data, script: script.data, scenes: scenes.data ?? [], sceneCount: scenes.count ?? 0 };
+  });
+const appendSceneErrors: Record<string, string> = {
+  forbidden: "Você não pode editar este estúdio.",
+  project_locked: "Este projeto não aceita novas cenas no status atual.",
+  project_not_found: "Projeto não encontrado neste estúdio.",
+};
+
+export const appendScene = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => appendSceneSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const rpc = context.supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: string | null; error: { message: string } | null }>;
+    const result = await rpc("append_scene", {
+      p_workspace_id: data.workspaceId, p_project_id: data.projectId, p_title: data.title,
+      p_visual_prompt: data.visualPrompt, p_narration_text: data.narration,
+      p_duration_seconds: data.duration, p_continuity_notes: data.continuity,
+    });
+    if (result.error || !result.data) throw new Error(appendSceneErrors[result.error?.message ?? ""] ?? "Não foi possível salvar a cena. Tente novamente.");
+    return { id: result.data };
   });

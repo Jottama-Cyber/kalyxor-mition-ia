@@ -28,3 +28,14 @@ describe("Project creation contracts", () => {
   it("requires a valid workspace UUID for detail reads", () => expect(projectDetailSchema.safeParse({ workspaceId: "invalid", projectId: input.workspaceId }).success).toBe(false));
   it("rejects negative scene pages", () => expect(projectDetailSchema.safeParse({ workspaceId: input.workspaceId, projectId: input.workspaceId, page: -1 }).success).toBe(false));
 });
+import { appendSceneSchema } from "@/lib/projects";
+describe("appendSceneSchema", () => {
+  const base = { workspaceId: "11111111-1111-4111-8111-111111111111", projectId: "22222222-2222-4222-8222-222222222222", title: "Cena", visualPrompt: "", narration: "", continuity: "", duration: 5 };
+  it("rejects empty title", () => { expect(appendSceneSchema.safeParse({ ...base, title: "  " }).success).toBe(false); });
+  it("rejects title over 200 chars", () => { expect(appendSceneSchema.safeParse({ ...base, title: "a".repeat(201) }).success).toBe(false); });
+  it("rejects duration over 600s and zero", () => {
+    expect(appendSceneSchema.safeParse({ ...base, duration: 601 }).success).toBe(false);
+    expect(appendSceneSchema.safeParse({ ...base, duration: 0 }).success).toBe(false);
+  });
+  it("accepts missing duration", () => { expect(appendSceneSchema.safeParse({ ...base, duration: null }).success).toBe(true); });
+});
