@@ -25,6 +25,7 @@
 - [x] Etapa 2: página dedicada do projeto, roteiro atual e sequência paginada de cenas existentes (somente leitura).
 - [ ] Verificar biblioteca → projeto → roteiro/cenas com sessão real: acesso de teste indisponível no Supabase externo.
 - [x] Etapa 3a: adicionar cenas ao final da sequência (RPC append_scene).
+- [x] Verificar adição de cena com sessão real: usuário criou a primeira cena pelo botão no estúdio.
 - [x] Corrigir chamada da RPC de cena para usar o método do próprio cliente Supabase e testar o vínculo.
 - [ ] Etapa 3b: editar e reordenar cenas.
 - [ ] Etapa 4: versões de roteiro (próximo ciclo).
