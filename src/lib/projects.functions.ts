@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { appendSceneSchema, createProjectSchema, listProjectsSchema, projectDetailSchema, projectRpcArgs, projectPageRange, escapeProjectSearch } from "./projects";
 
 export const createProject = createServerFn({ method: "POST" })
@@ -62,6 +63,9 @@ export const getProjectDetail = createServerFn({ method: "POST" })
   });
 const appendSceneErrors: Record<string, string> = {
   forbidden: "Você não pode editar este estúdio.",
+  invalid_duration: "A duração deve ser maior que zero e no máximo 600 segundos.",
+  invalid_title: "Dê um título à cena de até 200 caracteres.",
+  not_authenticated: "Faça login para adicionar cenas.",
   project_locked: "Este projeto não aceita novas cenas no status atual.",
   project_not_found: "Projeto não encontrado neste estúdio.",
 };
@@ -70,12 +74,11 @@ export const appendScene = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => appendSceneSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const rpc = context.supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: string | null; error: { message: string } | null }>;
-    const result = await rpc("append_scene", {
+    const result = await context.supabase.rpc("append_scene", {
       p_workspace_id: data.workspaceId, p_project_id: data.projectId, p_title: data.title,
       p_visual_prompt: data.visualPrompt, p_narration_text: data.narration,
       p_duration_seconds: data.duration, p_continuity_notes: data.continuity,
-    });
+    } as Database["public"]["Functions"]["append_scene"]["Args"]);
     if (result.error || !result.data) throw new Error(appendSceneErrors[result.error?.message ?? ""] ?? "Não foi possível salvar a cena. Tente novamente.");
     return { id: result.data };
   });
